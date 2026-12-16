@@ -13,16 +13,13 @@ langchain-community = "*"
 langchain-huggingface = "*"
 pypdf = "*"
 langchain-text-splitters = "*"
+langchain-groq = "*"
+
 
 [dev-packages]
 
 [requires]
 python_version = "3.13"
 
-[packages]
-langchain-groq = "*"
-langchain-huggingface = "*"
-langchain = "*"
-langchain-community = "*"
-streamlit = "*"
+
 
