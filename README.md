@@ -1,13 +1,13 @@
 # MediBot - Medical RAG Assistant
 
-MediBot is an AI-powered medical assistant application built with Retrieval-Augmented Generation (RAG). It provides accurate, context-grounded answers to medical queries based on reference literature (The Gale Encyclopedia of Medicine) using LangChain, Hugging Face models, FAISS vector search, and Streamlit.
+MediBot is an AI-powered medical assistant application built with Retrieval-Augmented Generation (RAG). It provides accurate, context-grounded answers to medical queries based on reference literature (The Gale Encyclopedia of Medicine) using LangChain, Groq (`llama-3.1-8b-instant`), Hugging Face local embeddings, FAISS vector search, and Streamlit.
 
 ## Features
 
 - Retrieval-Augmented Generation: Retrieves relevant reference passages before generating answers to minimize hallucination.
 - Document Ingestion Pipeline: Automatically parses PDF medical texts, splits them into semantic chunks, and creates vector embeddings.
 - Vector Store Search: Uses FAISS (Facebook AI Similarity Search) with Sentence Transformers for fast similarity lookup.
-- LLM Integration: Uses Meta Llama 3.1 8B Instruct through Hugging Face endpoints for natural language responses.
+- LLM Integration: Uses Llama 3.1 8B Instant through Groq (`ChatGroq`) for fast natural language responses.
 - Streamlit Web Interface: Interactive chat UI with conversational history and reference source citations with page numbers.
 - Command-Line Testing: Standalone terminal interface to test retrieval and prompt chains directly.
 
@@ -41,8 +41,7 @@ data agent/
 ## Prerequisites
 
 - Python 3.10 or higher (Python 3.11 / 3.12 / 3.13 supported)
-- Hugging Face Account and Access Token with read permissions
-- Granted access to `meta-llama/Llama-3.1-8B-Instruct` on Hugging Face (or another compatible model endpoint)
+- Groq API Key (free tier available at https://console.groq.com)
 
 ## Installation and Setup
 
@@ -89,10 +88,10 @@ Create a `.env` file in the `data/` directory by copying the example template:
 cp data/.env.example data/.env
 ```
 
-Open `data/.env` and add your Hugging Face API token:
+Open `data/.env` and add your Groq API key:
 
 ```env
-HF_TOKEN=your_huggingface_access_token_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
 ## Usage
@@ -133,7 +132,7 @@ Enter your query when prompted to view the generated answer and associated sourc
 ## Configuration Details
 
 - Embedding Model: `sentence-transformers/all-MiniLM-L6-v2`
-- LLM Model: `meta-llama/Llama-3.1-8B-Instruct`
+- LLM Model: `llama-3.1-8b-instant` (via Groq)
 - Text Chunker: RecursiveCharacterTextSplitter (chunk_size=500, chunk_overlap=50)
 - Retriever: FAISS similarity search (top-k = 3)
 

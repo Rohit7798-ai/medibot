@@ -1,10 +1,13 @@
 import os
+from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 load_dotenv()
 
-from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
+from langchain_groq import ChatGroq
 from langchain_core.prompts import PromptTemplate
 from langchain_classic.chains import RetrievalQA
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -15,12 +18,12 @@ st.set_page_config(page_title="MediBot - Medical Assistant", page_icon="🩺", l
 st.title("🩺 MediBot: Medical Assistant")
 st.markdown("Ask medical questions based on the Gale Encyclopedia of Medicine.")
 
-DB_FAISS_PATH = "vectorstore/db_faiss"
-HF_REPO_ID = "meta-llama/Llama-3.1-8B-Instruct"
+DB_FAISS_PATH = str(BASE_DIR / "vectorstore" / "db_faiss")
+GROQ_MODEL_NAME = "llama-3.1-8b-instant"
 
 CUSTOM_PROMPT_TEMPLATE = """Use the pieces of information provided in the context to answer user's question.
-If you dont know the answer , just say that you dont know , dont try to make up answer.
-Dont provide anythin out the given context
+If you don't know the answer, just say that you don't know, don't try to make up an answer.
+Don't provide anything outside the given context.
 
 Context : {context}
 Question : {question}
@@ -30,19 +33,17 @@ Start the answer directly. No small talk please.
 
 @st.cache_resource(show_spinner="Loading medical database and models...")
 def get_qa_chain():
-    hf_token = os.environ.get("HF_TOKEN")
-    if not hf_token:
-        st.error("HF_TOKEN not found in environment variables or .env file.")
+    groq_api_key = os.environ.get("GROQ_API_KEY")
+    if not groq_api_key:
+        st.error("GROQ_API_KEY not found in environment variables or .env file.")
         st.stop()
 
-    endpoint = HuggingFaceEndpoint(
-        repo_id=HF_REPO_ID,
-        task="conversational",
+    llm = ChatGroq(
+        model=GROQ_MODEL_NAME,
         temperature=0.5,
-        max_new_tokens=512,
-        huggingfacehub_api_token=hf_token,
+        max_tokens=512,
+        api_key=groq_api_key,
     )
-    llm = ChatHuggingFace(llm=endpoint)
 
     embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
     db = FAISS.load_local(DB_FAISS_PATH, embedding_model, allow_dangerous_deserialization=True)
