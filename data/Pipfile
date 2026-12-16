@@ -19,3 +19,10 @@ langchain-text-splitters = "*"
 [requires]
 python_version = "3.13"
 
+[packages]
+langchain-groq = "*"
+langchain-huggingface = "*"
+langchain = "*"
+langchain-community = "*"
+streamlit = "*"
+
