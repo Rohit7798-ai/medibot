@@ -19,6 +19,9 @@ python-dotenv = "*"
 huggingface-hub = "*"
 pypdf = "*"
 langchain-text-splitters = "*"
+langchain-groq = "*"
+sentence-transformers = "*"
+
 
 [dev-packages]
 
