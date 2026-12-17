@@ -33,6 +33,8 @@ if __name__ == "__main__":
     print(f"Loading PDFs from: {DATA_PATH}...")
     documents = load_pdf_files(DATA_PATH)
     print("Length of PDF Pages:", len(documents))
+    if not documents:
+        raise FileNotFoundError(f"No PDF files found in {DATA_PATH}.")
 
     # Step 2: Split Documents into Chunks
     print("Splitting documents into chunks...")

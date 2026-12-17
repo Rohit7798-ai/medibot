@@ -19,7 +19,7 @@ st.title("🩺 MediBot: Medical Assistant")
 st.markdown("Ask medical questions based on the Gale Encyclopedia of Medicine.")
 
 DB_FAISS_PATH = str(BASE_DIR / "vectorstore" / "db_faiss")
-GROQ_MODEL_NAME = "llama-3.1-8b-instant"
+GROQ_MODEL_NAME = os.environ.get("GROQ_MODEL_NAME", "qwen/qwen3.8-27b")
 
 CUSTOM_PROMPT_TEMPLATE = """Use the pieces of information provided in the context to answer user's question.
 If you don't know the answer, just say that you don't know, don't try to make up an answer.
@@ -32,12 +32,7 @@ Start the answer directly. No small talk please.
 """
 
 @st.cache_resource(show_spinner="Loading medical database and models...")
-def get_qa_chain():
-    groq_api_key = os.environ.get("GROQ_API_KEY")
-    if not groq_api_key:
-        st.error("GROQ_API_KEY not found in environment variables or .env file.")
-        st.stop()
-
+def get_qa_chain(groq_api_key: str):
     llm = ChatGroq(
         model=GROQ_MODEL_NAME,
         temperature=0.5,
@@ -62,7 +57,16 @@ def get_qa_chain():
     )
     return qa_chain
 
-qa_chain = get_qa_chain()
+groq_api_key = os.environ.get("GROQ_API_KEY")
+if not groq_api_key:
+    st.error("GROQ_API_KEY not found in environment variables or .env file.")
+    st.stop()
+
+if not Path(DB_FAISS_PATH).exists():
+    st.error(f"FAISS vector store not found at {DB_FAISS_PATH}. Run create_memory_for_llm.py first.")
+    st.stop()
+
+qa_chain = get_qa_chain(groq_api_key)
 
 # Initialize chat history
 if "messages" not in st.session_state:
@@ -75,6 +79,10 @@ for msg in st.session_state.messages:
 
 # User input
 if user_query := st.chat_input("Ask a medical question..."):
+    user_query = user_query.strip()
+    if not user_query:
+        st.warning("Please enter a valid question.")
+        st.stop()
     # Display user question
     st.session_state.messages.append({"role": "user", "content": user_query})
     with st.chat_message("user"):
@@ -93,7 +101,9 @@ if user_query := st.chat_input("Ask a medical question..."):
                 if sources:
                     with st.expander("View Reference Sources"):
                         for i, doc in enumerate(sources, 1):
-                            page = doc.metadata.get("page", "N/A")
+                            page = doc.metadata.get("page_label") or (
+                                doc.metadata["page"] + 1 if isinstance(doc.metadata.get("page"), int) else "N/A"
+                            )
                             st.markdown(f"**Source {i} (Page {page}):**")
                             st.caption(doc.page_content[:300] + "..." if len(doc.page_content) > 300 else doc.page_content)
 
