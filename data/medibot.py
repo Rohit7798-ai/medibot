@@ -59,7 +59,13 @@ def get_qa_chain(groq_api_key: str):
 
 groq_api_key = os.environ.get("GROQ_API_KEY")
 if not groq_api_key:
-    st.error("GROQ_API_KEY not found in environment variables or .env file.")
+    try:
+        groq_api_key = st.secrets.get("GROQ_API_KEY")
+    except Exception:
+        groq_api_key = None
+
+if not groq_api_key:
+    st.error("GROQ_API_KEY not found in environment variables, .env file, or Streamlit secrets.")
     st.stop()
 
 if not Path(DB_FAISS_PATH).exists():
