@@ -8,6 +8,7 @@ langchain-groq>=0.2.0
 langchain-text-splitters>=0.3.0
 sentence-transformers>=2.2.0
 faiss-cpu>=1.7.4
+numpy>=1.26.0
 pypdf>=3.0.0
 python-dotenv>=1.0.0
 huggingface_hub>=0.20.0
